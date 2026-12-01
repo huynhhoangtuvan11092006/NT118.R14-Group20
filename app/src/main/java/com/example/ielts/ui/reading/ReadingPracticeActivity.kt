@@ -226,6 +226,7 @@ class ReadingPracticeActivity : AppCompatActivity() {
         // 1. Android contextual selection menu action
         tvPassageContent.customSelectionActionModeCallback = object : ActionMode.Callback {
             override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
+                menu?.add(0, 9998, 0, "📖 Save Word")?.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 menu?.add(0, 9999, 0, "✏ Highlight")?.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 return true
             }
@@ -233,14 +234,56 @@ class ReadingPracticeActivity : AppCompatActivity() {
             override fun onPrepareActionMode(mode: ActionMode?, menu: Menu?): Boolean = false
 
             override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
-                if (item?.itemId == 9999) {
-                    val start = tvPassageContent.selectionStart
-                    val end = tvPassageContent.selectionEnd
-                    if (start >= 0 && end > start) {
-                        applyHighlight(start, end)
-                        mode?.finish()
+                val start = tvPassageContent.selectionStart
+                val end = tvPassageContent.selectionEnd
+                if (start < 0 || end <= start) return false
+
+                if (item?.itemId == 9998) {
+                    val fullText = tvPassageContent.text.toString()
+                    val rawText = fullText.substring(start, end).trim()
+                    val cleanWord = rawText.trim(',', '.', '!', '?', ';', ':', '(', ')', '[', ']', '"', '\'', '-', '_').trim()
+
+                    if (cleanWord.isBlank()) {
+                        Toast.makeText(this@ReadingPracticeActivity, "Vui lòng chọn từ hợp lệ để lưu vựng.", Toast.LENGTH_SHORT).show()
                         return true
                     }
+                    if (cleanWord.split(Regex("\\s+")).size > 3) {
+                        Toast.makeText(this@ReadingPracticeActivity, "Vui lòng chỉ chọn 1 đến 3 từ để lưu từ vựng.", Toast.LENGTH_SHORT).show()
+                        return true
+                    }
+
+                    // Extract context sentence
+                    var sentStart = start
+                    while (sentStart > 0) {
+                        val c = fullText[sentStart - 1]
+                        if (c == '.' || c == '!' || c == '?' || c == '\n') break
+                        sentStart--
+                    }
+                    var sentEnd = end
+                    while (sentEnd < fullText.length) {
+                        val c = fullText[sentEnd]
+                        if (c == '.' || c == '!' || c == '?' || c == '\n') {
+                            sentEnd++
+                            break
+                        }
+                        sentEnd++
+                    }
+                    val contextSentence = fullText.substring(sentStart, sentEnd).trim()
+
+                    SaveReadingVocabBottomSheet.newInstance(
+                        word = cleanWord,
+                        contextSentence = contextSentence.ifBlank { rawText },
+                        readingTestId = testId,
+                        readingTestTitle = testTitle,
+                        passageNumber = currentPassageIndex + 1
+                    ).show(supportFragmentManager, "SaveReadingVocabBottomSheet")
+
+                    mode?.finish()
+                    return true
+                } else if (item?.itemId == 9999) {
+                    applyHighlight(start, end)
+                    mode?.finish()
+                    return true
                 }
                 return false
             }
