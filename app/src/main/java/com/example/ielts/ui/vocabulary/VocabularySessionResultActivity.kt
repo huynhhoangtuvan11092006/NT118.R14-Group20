@@ -169,6 +169,12 @@ class VocabularySessionResultActivity : AppCompatActivity() {
             finish()
         }
 
+        // Viết đoạn văn từ chính các từ vừa ôn, ưu tiên từ còn chưa nhớ
+        findViewById<AppCompatButton>(R.id.btnWritePassage).setOnClickListener {
+            val ids = allReviewedItems.sortedBy { it.status == WordStatus.MASTERED }.map { it.word.id }
+            com.example.ielts.ui.vocabulary.passage.VocabularyPassageActivity.start(this, ids.toTypedArray())
+        }
+
         btnBackToHub.setOnClickListener {
             navigateToHub()
         }

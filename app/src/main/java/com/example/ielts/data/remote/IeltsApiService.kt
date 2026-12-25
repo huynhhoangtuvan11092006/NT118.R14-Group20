@@ -90,6 +90,13 @@ interface IeltsApiService {
         @Body request: com.example.ielts.data.remote.dto.AiRoadmapRequest
     ): Response<com.example.ielts.data.remote.dto.AiRoadmapResponse>
 
+    // --- ĐOẠN VĂN TỪ VỰNG (nối các từ đã học thành một đoạn văn) ---
+    @POST("api/v1/ai/evaluate/vocabulary-passage")
+    suspend fun generateVocabularyPassage(
+        @Header("Authorization") token: String?,
+        @Body request: com.example.ielts.data.remote.dto.VocabularyPassageRequest
+    ): Response<com.example.ielts.data.remote.dto.VocabularyPassageResponse>
+
     // --- LUYỆN THI READING ---
     @GET("api/v1/tests?type=READING")
     suspend fun getReadingTests(

@@ -157,6 +157,8 @@ object CloudSyncManager {
             appCtx.getSharedPreferences("writing_practice_prefs", Context.MODE_PRIVATE).edit().clear().commit()
             appCtx.getSharedPreferences("writing_drafts_pref", Context.MODE_PRIVATE).edit().clear().commit()
             appCtx.getSharedPreferences("vocabulary_srs_pref", Context.MODE_PRIVATE).edit().clear().commit()
+            appCtx.getSharedPreferences(MockTestManager.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
+            appCtx.getSharedPreferences(VocabularyPassageStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
             appCtx.getSharedPreferences("streak_pref", Context.MODE_PRIVATE).edit().clear().commit()
             appCtx.getSharedPreferences("bandup_ai_roadmap_prefs", Context.MODE_PRIVATE).edit().clear().commit()
         }

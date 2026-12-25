@@ -100,6 +100,10 @@ class VocabularyHubActivity : AppCompatActivity() {
         findViewById<View>(R.id.bannerQuickFlashcard)?.setOnClickListener(quickAction)
         findViewById<View>(R.id.btnQuickStart)?.setOnClickListener(quickAction)
 
+        findViewById<View>(R.id.bannerPassage)?.setOnClickListener {
+            com.example.ielts.ui.vocabulary.passage.VocabularyPassageActivity.start(this)
+        }
+
         chipAll.setOnClickListener { selectFilter(Filter.ALL) }
         chipBand6.setOnClickListener { selectFilter(Filter.BAND_6) }
         chipBand75.setOnClickListener { selectFilter(Filter.BAND_75) }

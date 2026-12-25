@@ -16,6 +16,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -86,6 +87,9 @@ class ReadingPracticeActivity : AppCompatActivity() {
     private var isExamStarted: Boolean = false
     private val passageHighlights = mutableMapOf<Int, MutableList<Pair<Int, Int>>>()
 
+    // Đang thi trong Full Mock Test: nộp xong thì trả kết quả về MockTestActivity
+    private val isMockTest by lazy { intent.getBooleanExtra(com.example.ielts.data.local.MockTestManager.EXTRA_IS_MOCK_TEST, false) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reading_practice)
@@ -99,7 +103,13 @@ class ReadingPracticeActivity : AppCompatActivity() {
         setupListeners()
         setupAdapters()
         loadExamData()
-        showStartExamDialog()
+        if (isMockTest) {
+            isExamStarted = true
+            startTimer()
+            onBackPressedDispatcher.addCallback(this) { showExitConfirmDialog() }
+        } else {
+            showStartExamDialog()
+        }
     }
 
     private fun initViews() {
@@ -655,6 +665,14 @@ class ReadingPracticeActivity : AppCompatActivity() {
 
             val spentSeconds = ((totalDurationMinutes * 60) - remainingSeconds).toLong().coerceAtLeast(60L)
             com.example.ielts.data.local.StudyTimeTracker.recordStudySeconds(this@ReadingPracticeActivity, spentSeconds)
+
+            if (isMockTest) {
+                com.example.ielts.data.local.MockTestManager.completeSection(
+                    this@ReadingPracticeActivity, com.example.ielts.data.local.MockSection.READING, bandEstimate
+                )
+                finish()
+                return@launch
+            }
 
             val intent = Intent(this@ReadingPracticeActivity, ReadingResultActivity::class.java).apply {
                 putExtra("TEST_ID", testId)

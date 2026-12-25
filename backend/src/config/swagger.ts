@@ -131,6 +131,42 @@ export const swaggerDocument = {
         },
       },
     },
+    "/ai/evaluate/vocabulary-passage": {
+      post: {
+        tags: ["Vocabulary AI"],
+        summary: "Viết đoạn văn liền mạch từ 3-8 từ vựng và câu ví dụ trong flashcard",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["words"],
+                properties: {
+                  words: {
+                    type: "array", minItems: 3, maxItems: 8,
+                    items: {
+                      type: "object",
+                      required: ["word", "meaningVi", "example"],
+                      properties: { word: { type: "string" }, meaningVi: { type: "string" }, example: { type: "string" } },
+                    },
+                  },
+                  targetBand: { type: "number", minimum: 4, maximum: 9 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "title, passage, translationVi, usedWords and missingWords" },
+          400: { description: "Invalid input" },
+          429: { description: "AI rate limit" },
+          502: { description: "Provider error or invalid AI JSON" },
+          503: { description: "AI key missing or invalid" },
+          504: { description: "AI timeout" },
+        },
+      },
+    },
     "/health": {
       get: {
         tags: ["System"],

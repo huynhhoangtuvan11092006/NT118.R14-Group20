@@ -118,6 +118,9 @@ class ListeningPracticeActivity : AppCompatActivity(), AudioPlayerListener {
     private val speedOptions = listOf(1.0f, 1.25f, 1.5f, 0.75f)
     private var speedIndex = 0
 
+    // Đang thi trong Full Mock Test: nộp xong thì trả kết quả về MockTestActivity
+    private val isMockTest by lazy { intent.getBooleanExtra(com.example.ielts.data.local.MockTestManager.EXTRA_IS_MOCK_TEST, false) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_listening_practice)
@@ -2721,7 +2724,11 @@ class ListeningPracticeActivity : AppCompatActivity(), AudioPlayerListener {
             putExtra("DURATION_SPENT", timeSpent)
             putExtra("RESULT_JSON", resultJson)
         }
-        startActivity(intent)
+        if (isMockTest) {
+            com.example.ielts.data.local.MockTestManager.completeSection(this, com.example.ielts.data.local.MockSection.LISTENING, estimatedBand)
+        } else {
+            startActivity(intent)
+        }
         finish()
 
         // Background sync to backend

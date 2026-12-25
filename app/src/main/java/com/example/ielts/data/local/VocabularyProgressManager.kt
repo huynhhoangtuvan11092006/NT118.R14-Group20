@@ -224,6 +224,14 @@ object VocabularyProgressManager {
         return result.take(limit)
     }
 
+    /** Các từ đã học: từ học hôm nay đứng trước, sau đó tới từ có level thấp (chưa chắc). */
+    fun recentlyLearnedWords(context: Context, pool: List<VocabularyWord>): List<VocabularyWord> {
+        val progress = getAll(context)
+        val today = prefs(context).getStringSet("key_vocab_studied_ids_${todayKey()}", emptySet()).orEmpty()
+        return pool.filter { progress[it.id]?.seen == true }
+            .sortedWith(compareBy({ it.id !in today }, { progress[it.id]!!.level }))
+    }
+
     fun summaryStats(context: Context, pool: List<VocabularyWord>): VocabularySummaryStats {
         val progress = getAll(context)
         val mastered = pool.count { progress[it.id]?.let { p -> isMastered(p) } == true }
