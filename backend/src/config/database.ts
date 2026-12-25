@@ -7,10 +7,20 @@ export const prisma = new PrismaClient({
 });
 
 export async function connectDatabase(): Promise<void> {
-  await prisma.$connect();
-  await prisma.$queryRaw`SELECT 1`;
+  try {
+    await prisma.$connect();
+    await prisma.$queryRaw`SELECT 1`;
+  } catch (error) {
+    if (env.NODE_ENV === "development") {
+      console.warn("⚠️ WARNING: Database connection failed at 127.0.0.1:5432. Starting server anyway in development mode without DB connection.");
+    } else {
+      throw error;
+    }
+  }
 }
 
 export async function disconnectDatabase(): Promise<void> {
-  await prisma.$disconnect();
+  try {
+    await prisma.$disconnect();
+  } catch (_: unknown) {}
 }

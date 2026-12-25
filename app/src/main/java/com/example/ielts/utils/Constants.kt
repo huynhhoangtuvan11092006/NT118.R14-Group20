@@ -1,8 +1,8 @@
 package com.example.ielts.utils
 
 object Constants {
-    // Địa chỉ Backend chạy trên máy tính (PC) kết nối qua ADB reverse tunnel
-    const val BASE_URL = "https://nt118-r14-group20.onrender.com/"
+    // Địa chỉ Backend chạy cục bộ trên máy tính (10.0.2.2 trỏ tới localhost của PC từ Android Emulator)
+    const val BASE_URL = "http://10.0.2.2:8787/"
 
     // SharedPreferences keys
     const val PREF_NAME = "ielts_user_prefs"
