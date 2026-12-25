@@ -1,8 +1,9 @@
 package com.example.ielts.utils
 
 object Constants {
-    // Địa chỉ Backend chạy cục bộ trên máy tính (10.0.2.2 trỏ tới localhost của PC từ Android Emulator)
-    const val BASE_URL = "http://10.0.2.2:8787/"
+    // Backend trên Render, dùng cho bản nộp và điện thoại thật.
+    // Khi chạy backend trên máy tính (PORT=8787) với máy ảo, tạm đổi thành "http://10.0.2.2:8787/" và đừng commit.
+    const val BASE_URL = "https://nt118-r14-group20.onrender.com/"
 
     // SharedPreferences keys
     const val PREF_NAME = "ielts_user_prefs"

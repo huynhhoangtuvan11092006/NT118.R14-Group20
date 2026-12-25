@@ -124,6 +124,7 @@ export const storyWordInputSchema = z.object({
     }),
   partOfSpeech: z.string().trim().max(40).optional().default(""),
   meaningVi: z.string().trim().max(500).optional().default(""),
+  example: z.string().trim().max(1000).optional().default(""),
 });
 
 export type StoryWordInput = z.infer<typeof storyWordInputSchema>;
@@ -188,6 +189,7 @@ export const aiStoryTargetWordItemSchema = z.object({
 export const aiStoryOutputSchema = z.object({
   title: z.string().trim().min(2).max(200),
   content: z.string().trim().min(40).max(8000),
+  translationVi: z.string().trim().max(12000).optional().default(""),
   targetWords: z.array(aiStoryTargetWordItemSchema).max(24).optional().default([]),
 });
 

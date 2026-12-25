@@ -218,7 +218,7 @@ class PracticeHubActivity : AppCompatActivity() {
 
         // 2. Mock Test Hero Banner
         val onMockTestClick = View.OnClickListener {
-            Toast.makeText(this, "Bắt đầu thi thử Full Mock Test 4 kỹ năng (180 phút)...", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, com.example.ielts.ui.mocktest.MockTestActivity::class.java))
         }
         findViewById<View>(R.id.bannerMockTest)?.setOnClickListener(onMockTestClick)
         findViewById<View>(R.id.btnStartMockTest)?.setOnClickListener(onMockTestClick)

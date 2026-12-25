@@ -21,6 +21,7 @@ import com.example.ielts.R
 import com.example.ielts.data.datasource.VocabularyDataSource
 import com.example.ielts.data.datasource.VocabularyWord
 import com.example.ielts.data.local.SrsGrade
+import com.example.ielts.data.local.SavedVocabularyManager
 import com.example.ielts.data.local.VocabularyProgressManager
 import java.util.Locale
 import java.util.regex.Pattern
@@ -90,7 +91,7 @@ class FlashcardActivity : AppCompatActivity() {
         bindViews()
         setupListeners()
 
-        val pool = VocabularyDataSource.resolveScope(scopeType, scopeId)
+        val pool = SavedVocabularyManager.resolveScope(this, scopeType, scopeId)
         queue.addAll(
             VocabularyProgressManager.buildQueue(
                 this, pool, sessionLimit, applyDailyNewCap = false, isReviewMode = isReviewMode
@@ -105,8 +106,11 @@ class FlashcardActivity : AppCompatActivity() {
 
         if (isReviewMode) {
             tvScopeChip.text = "Ôn tập SRS • Củng cố từ đã học"
+        } else if (scopeType == SavedVocabularyManager.SCOPE_READING_SAVED) {
+            tvScopeChip.text = getString(R.string.saved_words_title)
         } else {
-            val minBand = queue.minOf { it.band }
+            // Từ lưu từ Reading có thể chưa có band (0.0)
+            val minBand = queue.filter { it.band > 0 }.minOfOrNull { it.band } ?: 0.0
             tvScopeChip.text = String.format(
                 Locale.US, "%s • Band %.1f+", VocabularyDataSource.scopeTitle(scopeType, scopeId), minBand
             )
@@ -220,6 +224,10 @@ class FlashcardActivity : AppCompatActivity() {
         tvPhoneticBack.text = word.phonetic
         tvMeaningVi.text = word.meaningVi
         tvDefinition.text = word.definition
+        // Từ lưu từ Reading có thể thiếu loại từ hoặc phiên âm: ẩn đi thay vì để ô trống
+        for (view in listOf(tvPosFront, tvPosBack, tvPhonetic, tvPhoneticBack)) {
+            view.visibility = if (view.text.isBlank()) View.GONE else View.VISIBLE
+        }
         tvCollocations.text = word.collocations
         bindExtraLine(tvSynonyms, "Đồng nghĩa: ", word.synonyms)
         bindExtraLine(tvAntonyms, "Trái nghĩa: ", word.antonyms)

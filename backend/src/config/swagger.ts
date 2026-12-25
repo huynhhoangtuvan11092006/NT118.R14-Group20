@@ -131,6 +131,69 @@ export const swaggerDocument = {
         },
       },
     },
+    "/ai/vocabulary/lookup": {
+      post: {
+        tags: ["Vocabulary AI"],
+        summary: "Tra nghĩa một từ theo câu ngữ cảnh trong bài Reading",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["word"],
+                properties: { word: { type: "string" }, contextSentence: { type: "string" }, readingTitle: { type: "string" } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Word details" },
+          400: { description: "Invalid input" },
+          502: { description: "Provider error or invalid AI JSON" },
+          503: { description: "AI key missing or invalid" },
+          504: { description: "AI timeout" },
+        },
+      },
+    },
+    "/ai/vocabulary/story": {
+      post: {
+        tags: ["Vocabulary AI"],
+        summary: "Viết đoạn văn liền mạch từ các từ vựng và câu ví dụ đã học",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["targetWords"],
+                properties: {
+                  targetWords: {
+                    type: "array", minItems: 1, maxItems: 12,
+                    items: {
+                      type: "object",
+                      required: ["word"],
+                      properties: { savedWordId: { type: "string" }, word: { type: "string" }, meaningVi: { type: "string" }, example: { type: "string" } },
+                    },
+                  },
+                  targetBand: { type: "string" },
+                  length: { type: "string", enum: ["SHORT", "MEDIUM", "LONG"] },
+                  topic: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "title, content, translationVi and targetWords with occurrences" },
+          400: { description: "Invalid input" },
+          429: { description: "AI rate limit" },
+          502: { description: "Provider error, invalid AI JSON or missing target words" },
+          503: { description: "AI key missing or invalid" },
+          504: { description: "AI timeout" },
+        },
+      },
+    },
     "/health": {
       get: {
         tags: ["System"],

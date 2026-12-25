@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -20,6 +21,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.ielts.R
 import com.example.ielts.data.datasource.CambridgeWritingDataSource
+import com.example.ielts.data.local.MockSection
+import com.example.ielts.data.local.MockTestManager
 import com.example.ielts.data.local.WritingStatsManager
 import com.example.ielts.data.remote.ApiClient
 import com.example.ielts.data.remote.dto.CriterionDetail
@@ -75,6 +78,11 @@ class WritingEditorActivity : AppCompatActivity() {
     private var remainingSeconds: Int = 20 * 60
     private var isPromptCollapsed: Boolean = false
 
+    // Đang thi trong Full Mock Test: nộp xong thì trả kết quả về MockTestActivity
+    private val isMockTest by lazy { intent.getBooleanExtra(MockTestManager.EXTRA_IS_MOCK_TEST, false) }
+
+    private var isMockSubmitted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_writing_editor)
@@ -90,7 +98,12 @@ class WritingEditorActivity : AppCompatActivity() {
         setupListeners()
         populateTestData()
         restoreDraftIfExists()
-        showStartExamDialog()
+        if (isMockTest) {
+            startExamTimer()
+            onBackPressedDispatcher.addCallback(this) { showExitConfirmDialog() }
+        } else {
+            showStartExamDialog()
+        }
     }
 
     override fun onDestroy() {
@@ -289,6 +302,10 @@ class WritingEditorActivity : AppCompatActivity() {
             }
 
             override fun onFinish() {
+                if (isMockTest) {
+                    submitMockEssay()
+                    return
+                }
                 Toast.makeText(this@WritingEditorActivity, "Đã hết thời gian làm bài! Tự động lưu bài viết...", Toast.LENGTH_LONG).show()
             }
         }.start()
@@ -296,7 +313,7 @@ class WritingEditorActivity : AppCompatActivity() {
 
     private fun restoreDraftIfExists() {
         val prefs = getSharedPreferences("writing_drafts_pref", MODE_PRIVATE)
-        val savedText = prefs.getString("draft_$testId", null)
+        val savedText = if (isMockTest) MockTestManager.getDraft(this, testId) else prefs.getString("draft_$testId", null)
         if (!savedText.isNullOrBlank()) {
             edtEssayContent.setText(savedText)
             edtEssayContent.setSelection(savedText.length)
@@ -307,6 +324,11 @@ class WritingEditorActivity : AppCompatActivity() {
 
     private fun saveDraft() {
         val text = edtEssayContent.text.toString()
+        if (isMockTest) {
+            // Bài thi thử dùng bản nháp riêng, không lẫn với bài luyện tập cùng đề
+            if (!isMockSubmitted) MockTestManager.saveDraft(this, testId, text)
+            return
+        }
         val prefs = getSharedPreferences("writing_drafts_pref", MODE_PRIVATE)
         prefs.edit().putString("draft_$testId", text).apply()
     }
@@ -342,6 +364,16 @@ class WritingEditorActivity : AppCompatActivity() {
         val words = if (essayText.isEmpty()) emptyList() else essayText.split(Regex("\\s+")).filter { it.isNotBlank() }
         val wordCount = words.size
 
+        if (isMockTest) {
+            AlertDialog.Builder(this)
+                .setTitle("Nộp bài và sang phần tiếp theo?")
+                .setMessage("Bài viết có $wordCount/$minWords từ. Sau khi nộp bạn không thể sửa lại.")
+                .setPositiveButton("Nộp bài") { _, _ -> submitMockEssay() }
+                .setNegativeButton("Viết tiếp", null)
+                .show()
+            return
+        }
+
         if (wordCount < 40) {
             Toast.makeText(this, "Bài viết quá ngắn ($wordCount từ). Hãy viết thêm ít nhất 40 từ để AI có đủ dữ liệu chấm điểm!", Toast.LENGTH_LONG).show()
             return
@@ -361,6 +393,27 @@ class WritingEditorActivity : AppCompatActivity() {
             }
             .setNegativeButton("Viết tiếp", null)
             .show()
+    }
+
+    /** Nộp bài trong Mock Test: gọi khi người dùng bấm nộp hoặc khi hết giờ. */
+    private fun submitMockEssay() {
+        if (isMockSubmitted) return
+        isMockSubmitted = true
+        countDownTimer?.cancel()
+
+        val essay = edtEssayContent.text.toString().trim()
+        val wordCount = essay.split(Regex("\\s+")).count { it.isNotBlank() }
+        if (wordCount < 40) {
+            finishMockSection(null, "Bài viết dưới 40 từ nên chưa chấm")
+        } else {
+            performAiEvaluation(essay, wordCount)
+        }
+    }
+
+    private fun finishMockSection(band: Double?, note: String? = null) {
+        val section = if (taskType == "TASK_2") MockSection.WRITING_TASK_2 else MockSection.WRITING_TASK_1
+        MockTestManager.completeSection(this, section, band, note)
+        finish()
     }
 
     private fun performAiEvaluation(essay: String, wordCount: Int) {
@@ -450,7 +503,9 @@ class WritingEditorActivity : AppCompatActivity() {
                         .setPositiveButton("Thử nộp lại") { _, _ ->
                             performAiEvaluation(essay, wordCount)
                         }
-                        .setNegativeButton("Quay lại sửa bài", null)
+                        .setNegativeButton(if (isMockTest) "Bỏ qua chấm bài" else "Quay lại sửa bài") { _, _ ->
+                            if (isMockTest) finishMockSection(null, "Chưa chấm được do lỗi kết nối AI")
+                        }
                         .setCancelable(false)
                         .show()
                 }
@@ -464,7 +519,9 @@ class WritingEditorActivity : AppCompatActivity() {
                     .setPositiveButton("Thử nộp lại") { _, _ ->
                         performAiEvaluation(essay, wordCount)
                     }
-                    .setNegativeButton("Quay lại sửa bài", null)
+                    .setNegativeButton(if (isMockTest) "Bỏ qua chấm bài" else "Quay lại sửa bài") { _, _ ->
+                            if (isMockTest) finishMockSection(null, "Chưa chấm được do lỗi kết nối AI")
+                        }
                     .setCancelable(false)
                     .show()
             }
@@ -539,6 +596,10 @@ class WritingEditorActivity : AppCompatActivity() {
         timeSpent: Int,
         wordCount: Int
     ) {
+        if (isMockTest) {
+            finishMockSection(result.estimatedBand)
+            return
+        }
         val intent = Intent(this, WritingResultActivity::class.java).apply {
             putExtra("EXTRA_TEST_ID", testId)
             putExtra("EXTRA_EVALUATION_JSON", Gson().toJson(result))

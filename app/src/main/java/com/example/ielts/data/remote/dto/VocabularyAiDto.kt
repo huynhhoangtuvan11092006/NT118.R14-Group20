@@ -59,7 +59,9 @@ data class StoryWordInput(
     @SerializedName("partOfSpeech")
     val partOfSpeech: String = "",
     @SerializedName("meaningVi")
-    val meaningVi: String = ""
+    val meaningVi: String = "",
+    @SerializedName("example")
+    val example: String = ""
 )
 
 /**
@@ -125,6 +127,8 @@ data class VocabStoryResponse(
     val lengthLabel: String = "",
     @SerializedName("content")
     val content: String = "",
+    @SerializedName("translationVi")
+    val translationVi: String = "",
     @SerializedName("targetWords")
     val targetWords: List<GeneratedStoryWordDto> = emptyList(),
     @SerializedName("readingTimeMinutes")

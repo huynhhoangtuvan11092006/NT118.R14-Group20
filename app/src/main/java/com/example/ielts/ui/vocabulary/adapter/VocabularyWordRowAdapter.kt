@@ -46,7 +46,8 @@ class VocabularyWordRowAdapter(
 
         fun bind(item: WordRowItem) {
             tvWord.text = item.word.word.replaceFirstChar { it.uppercase() }
-            tvPos.text = "• ${VocabularyDataSource.formatPartOfSpeech(item.word.pos)}"
+            val pos = VocabularyDataSource.formatPartOfSpeech(item.word.pos)
+            tvPos.text = if (pos.isBlank()) "" else "• $pos"
             tvMeaning.text = item.word.meaningVi
             tvStatus.text = item.status.label
             tvStatus.setBackgroundResource(item.status.bgRes)

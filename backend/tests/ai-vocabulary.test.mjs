@@ -8,7 +8,7 @@ process.env.GEMINI_API_KEY = "mock-vocab-key-do-not-leak";
 
 const { app } = await import("../dist/app.js");
 const { prisma } = await import("../dist/config/database.js");
-const { lookupVocabulary, generateVocabularyStory } = await import(
+const { lookupVocabulary, generateVocabularyStory, findExactWordOccurrences } = await import(
   "../dist/services/ai_vocabulary.service.js"
 );
 const { signAccessToken } = await import("../dist/lib/jwt.js");
@@ -382,4 +382,48 @@ test("lookupVocabulary maps timeout to 504 AI_TIMEOUT without leaking key", asyn
       err?.code === "AI_TIMEOUT" &&
       !String(err.message).includes("mock-vocab-key-do-not-leak"),
   );
+});
+
+test("lookupVocabulary never invents a meaning when AI is not configured", async () => {
+  await assert.rejects(
+    () => lookupVocabulary({ word: "rooftop", contextSentence: "", readingTitle: "" }, { apiKey: "CHANGE_ME" }),
+    (err) => err?.status === 503 && err?.code === "AI_NOT_CONFIGURED",
+  );
+});
+
+test("generateVocabularyStory sends flashcard examples, returns translation and keeps the key out of the URL", async () => {
+  let request;
+  const result = await generateVocabularyStory(
+    {
+      targetWords: [
+        { savedWordId: "a", word: "rooftop", partOfSpeech: "noun", meaningVi: "Sân thượng", example: "The rooftop farm is in Paris." },
+      ],
+      targetBand: "6.5",
+      length: "SHORT",
+      topic: "General",
+    },
+    {
+      apiKey: "mock-vocab-key-do-not-leak",
+      fetchImpl: async (url, init) => {
+        request = { url: String(url), init };
+        const story = {
+          title: "City Farm",
+          content: "Every morning, Lan climbs to the rooftop and waters the vegetables she shares with her neighbours.",
+          translationVi: "Mỗi sáng, Lan leo lên sân thượng tưới rau.",
+          targetWords: [],
+        };
+        return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(story) }] } }] });
+      },
+    },
+  );
+  assert.equal(result.translationVi, "Mỗi sáng, Lan leo lên sân thượng tưới rau.");
+  assert.ok(request.init.body.includes("The rooftop farm is in Paris."));
+  assert.ok(!request.url.includes("mock-vocab-key-do-not-leak"));
+  assert.equal(request.init.headers["x-goog-api-key"], "mock-vocab-key-do-not-leak");
+});
+
+test("findExactWordOccurrences accepts hyphen/space variants and possessive idioms only", () => {
+  assert.equal(findExactWordOccurrences("A hierarchical order fell.", "hierarchical-order").length, 1);
+  assert.equal(findExactWordOccurrences("I only pull Tom's leg.", "pull someone's leg").length, 1);
+  assert.equal(findExactWordOccurrences("The party was fun.", "art").length, 0);
 });

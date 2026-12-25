@@ -456,6 +456,23 @@
             android:layout_width="match_parent"
             android:layout_height="8dp" />
 
+        <!-- Viết đoạn văn từ các từ vừa ôn -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnWritePassage"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_btn_ghost_lavender"
+            android:stateListAnimator="@null"
+            android:text="@string/passage_from_session"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_blue"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <!-- Ghost Button: Về trang từ vựng -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnBackToHub"

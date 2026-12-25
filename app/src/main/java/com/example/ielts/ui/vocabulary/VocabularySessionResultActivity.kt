@@ -65,7 +65,7 @@ class VocabularySessionResultActivity : AppCompatActivity() {
     private fun setupData(ids: Array<String>, goodFlags: BooleanArray) {
         allReviewedItems.clear()
         ids.forEachIndexed { index, id ->
-            val word = VocabularyDataSource.getWord(id)
+            val word = com.example.ielts.data.local.SavedVocabularyManager.findWord(this, id)
             if (word != null) {
                 val isGood = goodFlags.getOrNull(index) ?: true
                 val status = if (isGood) WordStatus.MASTERED else WordStatus.REVIEW
@@ -167,6 +167,12 @@ class VocabularySessionResultActivity : AppCompatActivity() {
             // Khởi động phiên học tiếp theo
             FlashcardActivity.start(this, scopeType, scopeId, sessionLimit)
             finish()
+        }
+
+        // Viết đoạn văn từ chính các từ vừa ôn, ưu tiên từ còn chưa nhớ
+        findViewById<AppCompatButton>(R.id.btnWritePassage).setOnClickListener {
+            val ids = allReviewedItems.sortedBy { it.status == WordStatus.MASTERED }.map { it.word.id }
+            com.example.ielts.ui.vocabulary.passage.VocabularyPassageActivity.start(this, ids.toTypedArray())
         }
 
         btnBackToHub.setOnClickListener {

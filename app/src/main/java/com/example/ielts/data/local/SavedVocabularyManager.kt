@@ -2,6 +2,7 @@ package com.example.ielts.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.ielts.data.datasource.VocabularyDataSource
 import com.example.ielts.data.datasource.VocabularyWord
 import com.example.ielts.utils.Constants
 import com.google.gson.Gson
@@ -91,7 +92,7 @@ data class SavedReadingWord(
             phonetic = ipa.trim(),
             pos = partOfSpeech.trim(),
             band = band,
-            meaningVi = meaningVi.trim().ifBlank { "Chưa có nghĩa tiếng Việt" },
+            meaningVi = meaningVi.trim().ifBlank { SavedVocabularyManager.NO_MEANING },
             definition = englishDefinition.trim(),
             example = cleanSentence,
             exampleVi = safeExampleVi,
@@ -125,7 +126,9 @@ data class StoryTargetWord(
     val readingTestId: String = "",
     val readingTestTitle: String = "",
     val passageNumber: Int = 0,
-    val paragraphNumber: Int = 0
+    val paragraphNumber: Int = 0,
+    /** Dạng chữ xuất hiện thật trong đoạn văn (deteriorate -> deteriorated); rỗng nếu từ không có trong đoạn. */
+    val formInStory: String = ""
 ) {
     fun toVocabularyWord(): VocabularyWord {
         val stableId = savedWordId.trim().ifBlank {
@@ -154,7 +157,7 @@ data class StoryTargetWord(
             phonetic = ipa.trim(),
             pos = partOfSpeech.trim(),
             band = band,
-            meaningVi = meaningVi.trim().ifBlank { "Chưa có nghĩa tiếng Việt" },
+            meaningVi = meaningVi.trim().ifBlank { SavedVocabularyManager.NO_MEANING },
             definition = englishDefinition.trim(),
             example = preferredExample,
             exampleVi = preferredExampleVi,
@@ -165,6 +168,22 @@ data class StoryTargetWord(
     }
 
     companion object {
+        /** Tạo snapshot từ một thẻ flashcard, dùng cho cả từ có sẵn trong kho lẫn từ lưu từ Reading. */
+        fun fromVocabularyWord(word: VocabularyWord): StoryTargetWord = StoryTargetWord(
+            savedWordId = word.id,
+            word = word.word,
+            ipa = word.phonetic,
+            partOfSpeech = word.pos,
+            band = word.band,
+            meaningVi = word.meaningVi.takeIf { it != SavedVocabularyManager.NO_MEANING }.orEmpty(),
+            englishDefinition = word.definition,
+            originalSentence = word.example,
+            originalSentenceVi = word.exampleVi,
+            collocations = word.collocations,
+            synonyms = word.synonyms,
+            antonyms = word.antonyms
+        )
+
         fun fromSavedWord(
             savedWord: SavedReadingWord,
             exampleInStory: String = "",
@@ -208,7 +227,10 @@ data class SavedVocabStory(
     val readingTimeMinutes: Int,
     val content: String,
     val targetWords: List<StoryTargetWord> = emptyList(),
-    val createdAtMillis: Long = System.currentTimeMillis()
+    val createdAtMillis: Long = System.currentTimeMillis(),
+    val translationVi: String = "",
+    /** false: ghép nguyên các câu ví dụ có sẵn, không dùng AI. */
+    val isAiGenerated: Boolean = true
 )
 
 /**
@@ -223,6 +245,7 @@ object SavedVocabularyManager {
 
     const val TOPIC_READING_SAVED = "reading_saved"
     const val SCOPE_READING_SAVED = "reading_saved"
+    const val NO_MEANING = "Chưa có nghĩa tiếng Việt"
 
     private const val PREF_PREFIX = "reading_saved_vocab_pref_"
     private const val ACCOUNT_GUEST = "guest"
@@ -570,6 +593,20 @@ object SavedVocabularyManager {
         val source = if (wordIds == null) getAllWords(context) else getWordsByIds(context, wordIds)
         return source.map { it.toVocabularyWord() }
     }
+
+    /**
+     * Nhóm từ của một phiên flashcard, gồm cả từ lưu từ Reading.
+     * "Tất cả" = kho có sẵn + từ đã lưu, nên từ đã lưu cũng được nhắc ôn tập.
+     */
+    fun resolveScope(context: Context, type: String, id: String?): List<VocabularyWord> = when (type) {
+        SCOPE_READING_SAVED -> toVocabularyWords(context)
+        VocabularyDataSource.SCOPE_ALL -> VocabularyDataSource.allWords + toVocabularyWords(context)
+        else -> VocabularyDataSource.resolveScope(type, id)
+    }
+
+    /** Tìm một từ theo id trong kho có sẵn, sau đó trong các từ đã lưu từ Reading. */
+    fun findWord(context: Context, id: String): VocabularyWord? =
+        VocabularyDataSource.getWord(id) ?: getWordById(context, id)?.toVocabularyWord()
 
     /**
      * Lưu một câu chuyện AI mới hoặc cập nhật theo ID.

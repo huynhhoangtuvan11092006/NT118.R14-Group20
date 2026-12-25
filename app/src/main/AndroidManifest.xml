@@ -42,6 +42,7 @@
 
         <activity
             android:name=".ui.reading.ReadingPracticeActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true" />
 
         <activity
@@ -54,6 +55,7 @@
 
         <activity
             android:name=".ui.writing.WritingEditorActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
 
@@ -67,6 +69,7 @@
 
         <activity
             android:name=".ui.listening.ListeningPracticeActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:windowSoftInputMode="adjustResize"
             android:exported="true" />
 
@@ -118,6 +121,20 @@
         <activity
             android:name=".ui.vocabulary.VocabularySessionResultActivity"
             android:exported="true" />
+
+        <!-- Full Mock Test: thi liên tục 4 kỹ năng -->
+        <activity
+            android:name=".ui.mocktest.MockTestActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.mocktest.MockSpeakingActivity"
+            android:exported="false" />
+
+        <!-- Đoạn văn từ vựng: nối các từ đã học thành một đoạn văn -->
+        <activity
+            android:name=".ui.vocabulary.passage.VocabularyPassageActivity"
+            android:exported="false" />
 
         <!-- Màn hình Lộ trình Học tập Cá nhân hóa AI -->
         <activity

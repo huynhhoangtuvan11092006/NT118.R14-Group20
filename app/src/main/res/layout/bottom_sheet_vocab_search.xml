@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_centerVertical="true"
-            android:text="Tìm từ vựng"
+            android:text="@string/saved_words_title"
             android:textColor="@color/text_primary"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -70,7 +70,18 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvSearchResults"
         android:layout_width="match_parent"
-        android:layout_height="380dp"
+        android:layout_height="340dp"
         android:layout_marginTop="14dp" />
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnStudySaved"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_btn_primary_solid"
+        android:text="@string/saved_words_study"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textStyle="bold" />
 </LinearLayout>
 

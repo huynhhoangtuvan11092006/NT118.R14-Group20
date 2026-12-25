@@ -23,6 +23,7 @@ import com.example.ielts.MainActivity
 import com.example.ielts.R
 import com.example.ielts.data.datasource.VocabularyDataSource
 import com.example.ielts.data.datasource.VocabularyWord
+import com.example.ielts.data.local.SavedVocabularyManager
 import com.example.ielts.data.local.VocabularyProgressManager
 import com.example.ielts.data.local.WordProgress
 import com.example.ielts.ui.auth.ProfileActivity
@@ -87,7 +88,7 @@ class VocabularyHubActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         findViewById<View>(R.id.btnReviewNow)?.setOnClickListener {
-            val stats = VocabularyProgressManager.summaryStats(this, VocabularyDataSource.allWords)
+            val stats = VocabularyProgressManager.summaryStats(this, allWords())
             if (stats.learning == 0 && stats.mastered == 0 && stats.dueToday == 0) {
                 Toast.makeText(this, "Bạn chưa có từ vựng nào để ôn tập. Hãy chọn một chủ đề bên dưới để bắt đầu học nhé!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -99,6 +100,12 @@ class VocabularyHubActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.bannerQuickFlashcard)?.setOnClickListener(quickAction)
         findViewById<View>(R.id.btnQuickStart)?.setOnClickListener(quickAction)
+
+        findViewById<View>(R.id.bannerPassage)?.setOnClickListener {
+            com.example.ielts.ui.vocabulary.passage.VocabularyPassageActivity.start(this)
+        }
+
+        findViewById<View>(R.id.bannerSavedWords).setOnClickListener { showSavedWordsSheet() }
 
         chipAll.setOnClickListener { selectFilter(Filter.ALL) }
         chipBand6.setOnClickListener { selectFilter(Filter.BAND_6) }
@@ -141,10 +148,12 @@ class VocabularyHubActivity : AppCompatActivity() {
     }
 
     private fun refreshAll() {
-        val stats = VocabularyProgressManager.summaryStats(this, VocabularyDataSource.allWords)
+        val stats = VocabularyProgressManager.summaryStats(this, allWords())
         tvDueCount.text = stats.dueToday.toString()
         tvMasteredCount.text = "Đã thuộc: ${stats.mastered} từ"
         tvLearningCount.text = "Đang học: ${stats.learning} từ"
+        findViewById<TextView>(R.id.tvSavedWordsCount).text =
+            getString(R.string.saved_words_count, SavedVocabularyManager.getTotalSavedCount(this))
         refreshLists()
     }
 
@@ -253,7 +262,7 @@ class VocabularyHubActivity : AppCompatActivity() {
     }
 
     private fun startSession(type: String, id: String?, limit: Int, isReview: Boolean = false) {
-        val pool = VocabularyDataSource.resolveScope(type, id)
+        val pool = SavedVocabularyManager.resolveScope(this, type, id)
         val queue = VocabularyProgressManager.buildQueue(
             this, pool, limit, applyDailyNewCap = false, isReviewMode = isReview
         )
@@ -280,7 +289,14 @@ class VocabularyHubActivity : AppCompatActivity() {
         }
     }
 
-    private fun showSearchSheet() {
+    private fun allWords() = SavedVocabularyManager.resolveScope(this, VocabularyDataSource.SCOPE_ALL, null)
+
+    /** Danh sách từ đã lưu từ Reading: tìm kiếm, xem chi tiết, xóa, hoặc học bằng flashcard. */
+    private fun showSavedWordsSheet() {
+        if (SavedVocabularyManager.getTotalSavedCount(this) == 0) {
+            Toast.makeText(this, R.string.saved_words_empty, Toast.LENGTH_LONG).show()
+            return
+        }
         val dialog = BottomSheetDialog(this)
         val view = LayoutInflater.from(this).inflate(R.layout.bottom_sheet_vocab_search, null)
         dialog.setContentView(view)
@@ -289,32 +305,39 @@ class VocabularyHubActivity : AppCompatActivity() {
         val tvEmpty = view.findViewById<TextView>(R.id.tvSearchEmpty)
         val rv = view.findViewById<RecyclerView>(R.id.rvSearchResults)
         view.findViewById<View>(R.id.btnCloseSearch).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.btnStudySaved).setOnClickListener {
+            dialog.dismiss()
+            startSession(SavedVocabularyManager.SCOPE_READING_SAVED, null, VocabularyProgressManager.SESSION_SIZE)
+        }
 
         val progress = VocabularyProgressManager.getAll(this)
-        fun toItems(words: List<VocabularyWord>) =
-            words.map { WordRowItem(it, statusOf(progress[it.id] ?: WordProgress())) }
-
-        val adapter = VocabularyWordRowAdapter(toItems(VocabularyDataSource.allWords)) { showWordDetail(it) }
+        lateinit var adapter: VocabularyWordRowAdapter
+        fun reload() {
+            val words = SavedVocabularyManager.searchWords(this, etSearch.text.toString()).map { it.toVocabularyWord() }
+            adapter.update(words.map { WordRowItem(it, statusOf(progress[it.id] ?: WordProgress())) })
+            tvEmpty.visibility = if (words.isEmpty()) View.VISIBLE else View.GONE
+        }
+        adapter = VocabularyWordRowAdapter(emptyList()) { word ->
+            showWordDetail(word) {
+                SavedVocabularyManager.removeWord(this, word.id)
+                reload()
+                refreshAll()
+                if (SavedVocabularyManager.getTotalSavedCount(this) == 0) dialog.dismiss()
+            }
+        }
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
+        reload()
 
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                val q = s?.toString()?.trim()?.lowercase().orEmpty()
-                val result = if (q.isEmpty()) VocabularyDataSource.allWords
-                else VocabularyDataSource.allWords.filter {
-                    it.word.lowercase().contains(q) || it.meaningVi.lowercase().contains(q)
-                }
-                adapter.update(toItems(result))
-                tvEmpty.visibility = if (result.isEmpty()) View.VISIBLE else View.GONE
-            }
+            override fun afterTextChanged(s: Editable?) = reload()
         })
         dialog.show()
     }
 
-    private fun showWordDetail(word: VocabularyWord) {
+    private fun showWordDetail(word: VocabularyWord, onDelete: () -> Unit) {
         val posVi = VocabularyDataSource.formatPartOfSpeech(word.pos)
         val body = buildString {
             append(word.phonetic).append("  •  ").append(posVi).append("\n\n")
@@ -322,12 +345,13 @@ class VocabularyHubActivity : AppCompatActivity() {
             append(word.definition).append("\n\n")
             append("VD: ").append(word.example).append("\n")
             append("(").append(word.exampleVi).append(")\n\n")
-            append("Collocations: ").append(word.collocations)
+            if (word.collocations.isNotBlank()) append("Collocations: ").append(word.collocations)
         }
         AlertDialog.Builder(this)
             .setTitle(word.word.replaceFirstChar { it.uppercase() })
             .setMessage(body)
             .setPositiveButton("Đóng", null)
+            .setNegativeButton("Xóa từ này") { _, _ -> onDelete() }
             .show()
     }
 

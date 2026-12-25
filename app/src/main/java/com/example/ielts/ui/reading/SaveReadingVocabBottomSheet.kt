@@ -161,6 +161,8 @@ class SaveReadingVocabBottomSheet : BottomSheetDialogFragment() {
                     // Fallback to raw data without crashing
                     applyFallbackData("Không thể kết nối AI (Mã lỗi: ${response.code()}). Bạn có thể lưu từ gốc.")
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // Fallback gracefully on network error/timeout/offline
                 applyFallbackData("Lỗi mạng / Không có kết nối. Bạn vẫn có thể lưu từ gốc.")
@@ -182,7 +184,7 @@ class SaveReadingVocabBottomSheet : BottomSheetDialogFragment() {
             tvPhonetic.text = loadedIpa
             tvPhonetic.visibility = View.VISIBLE
         } else {
-            tvPhonetic.text = "/${targetWord.lowercase()}/"
+            tvPhonetic.visibility = View.GONE
         }
 
         if (loadedCefr.isNotBlank() || loadedBand > 0.0) {
@@ -199,7 +201,7 @@ class SaveReadingVocabBottomSheet : BottomSheetDialogFragment() {
             tvCefrBand.visibility = View.GONE
         }
 
-        tvMeaningVi.text = loadedMeaningVi.ifBlank { "Đang cập nhật nghĩa tiếng Việt" }
+        tvMeaningVi.text = loadedMeaningVi.ifBlank { SavedVocabularyManager.NO_MEANING }
 
         if (loadedEnglishDefinition.isNotBlank()) {
             tvDefinition.text = loadedEnglishDefinition
@@ -251,9 +253,9 @@ class SaveReadingVocabBottomSheet : BottomSheetDialogFragment() {
     private fun applyFallbackData(message: String) {
         if (!isAdded) return
         tvPos.visibility = View.GONE
-        tvPhonetic.text = "/${targetWord.lowercase()}/"
+        tvPhonetic.visibility = View.GONE
         tvCefrBand.visibility = View.GONE
-        tvMeaningVi.text = "Từ vựng từ bài đọc: $targetWord"
+        tvMeaningVi.text = SavedVocabularyManager.NO_MEANING
         tvDefinition.text = message
         tvExampleVi.visibility = View.GONE
         layoutExtraInfo.visibility = View.GONE
@@ -271,7 +273,7 @@ class SaveReadingVocabBottomSheet : BottomSheetDialogFragment() {
             partOfSpeech = loadedPos.trim(),
             cefrLevel = loadedCefr.trim(),
             band = loadedBand,
-            meaningVi = loadedMeaningVi.trim().ifBlank { "Từ vựng Reading: $targetWord" },
+            meaningVi = loadedMeaningVi.trim(),
             englishDefinition = loadedEnglishDefinition.trim(),
             originalSentence = contextSentence.trim(),
             exampleVi = loadedExampleVi.trim(),

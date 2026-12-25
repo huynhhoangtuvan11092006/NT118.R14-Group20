@@ -1,3 +1,51 @@
 <resources>
     <string name="app_name">IELTs</string>
+
+    <!-- Đoạn văn từ vựng -->
+    <string name="saved_words_title">Từ đã lưu từ Reading</string>
+    <string name="saved_words_count">%1$d từ • Xem lại hoặc học flashcard</string>
+    <string name="saved_words_empty">Chưa có từ nào. Khi làm bài Reading, hãy bôi đen một từ rồi chọn Save Word.</string>
+    <string name="saved_words_study">Học bằng flashcard</string>
+    <string name="passage_title">Đoạn văn từ vựng</string>
+    <string name="passage_banner_subtitle">Nối các từ đã học thành một câu chuyện dễ nhớ</string>
+    <string name="passage_from_session">Viết đoạn văn từ các từ này</string>
+    <string name="passage_pick_words">Chọn từ đã học hoặc đã lưu</string>
+    <string name="passage_selected_count">Đã chọn %1$d từ (cần %2$d–%3$d từ)</string>
+    <string name="passage_max_words">Chỉ chọn tối đa %1$d từ để đoạn văn dễ hiểu</string>
+    <string name="passage_generate">Viết đoạn văn bằng AI</string>
+    <string name="passage_compose">Ghép câu ví dụ có sẵn (không cần mạng)</string>
+    <string name="passage_loading">AI đang viết đoạn văn, có thể mất đến 40 giây…</string>
+    <string name="passage_empty">Bạn cần học ít nhất 3 từ bằng flashcard, hoặc lưu từ khi làm Reading, trước khi tạo đoạn văn.</string>
+    <string name="passage_learn_first">Quay lại học từ</string>
+    <string name="passage_source_ai">AI viết</string>
+    <string name="passage_source_examples">Ghép từ câu ví dụ, không dùng AI</string>
+    <string name="passage_tap_hint">Chạm vào từ màu xanh để xem nghĩa</string>
+    <string name="passage_missing_words">Chưa có trong đoạn văn: %1$s</string>
+    <string name="passage_show_translation">Xem bản dịch</string>
+    <string name="passage_hide_translation">Ẩn bản dịch</string>
+    <string name="passage_history">Đoạn văn đã lưu</string>
+    <string name="passage_delete">Xóa đoạn văn</string>
+    <string name="action_back">Quay lại</string>
+
+    <!-- Full Mock Test -->
+    <string name="mock_title">Thi thử 4 kỹ năng</string>
+    <string name="mock_intro">Làm liên tục Listening, Reading, Writing và Speaking trong khoảng 2 giờ 45 phút. Hết giờ mỗi phần sẽ tự nộp bài. Bạn có thể thoát sau mỗi phần và thi tiếp sau.</string>
+    <string name="mock_choose">Chọn đề thi</string>
+    <string name="mock_test_1">Cambridge 18 - Test 1</string>
+    <string name="mock_test_2">Cambridge 18 - Test 2</string>
+    <string name="mock_session_title">Cambridge 18 - Test %1$d</string>
+    <string name="mock_break">Phần %1$s tự bắt đầu sau %2$d giây</string>
+    <string name="mock_start_section">Bắt đầu %1$s</string>
+    <string name="mock_cancel">Hủy bài thi</string>
+    <string name="mock_done">Xong</string>
+    <string name="mock_result">Kết quả thi thử</string>
+    <string name="mock_score_full">Điểm ước tính từ đủ 4 kỹ năng.</string>
+    <string name="mock_score_partial">Điểm ước tính chỉ từ %1$d/4 kỹ năng có điểm, chưa phải điểm IELTS tổng.</string>
+    <string name="mock_history">Lịch sử thi thử</string>
+    <string name="mock_speaking_title">Speaking</string>
+    <string name="mock_speaking_hint">Hãy nói thành tiếng như đang thi thật. Phần này chưa ghi âm và chưa chấm điểm.</string>
+    <string name="mock_speaking_progress">Câu %1$d/%2$d</string>
+    <string name="mock_speaking_next">Câu tiếp theo</string>
+    <string name="mock_speaking_finish">Hoàn thành Speaking</string>
+    <string name="mock_speaking_note">Tự luyện, chưa chấm điểm</string>
 </resources>

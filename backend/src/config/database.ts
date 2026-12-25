@@ -22,5 +22,7 @@ export async function connectDatabase(): Promise<void> {
 export async function disconnectDatabase(): Promise<void> {
   try {
     await prisma.$disconnect();
-  } catch (_: unknown) {}
+  } catch {
+    // Đang tắt server, không cần xử lý thêm
+  }
 }
