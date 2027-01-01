@@ -98,6 +98,52 @@ export const swaggerDocument = {
     },
   },
   paths: {
+    "/api/v1/ai/evaluate/speaking": {
+      post: {
+        tags: ["Speaking AI"],
+        summary: "Phiên âm và ước tính band IELTS Speaking từ bản ghi 60–180 giây",
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object", required: ["audio"],
+                properties: { audio: { type: "string", format: "binary", description: "Một bản ghi, tối đa 40 MiB" } },
+              },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Transcript và đánh giá từng tiêu chí",
+            content: { "application/json": { schema: {
+              type: "object",
+              properties: {
+                transcript: { type: "string" },
+                durationSeconds: { type: "number" },
+                estimatedBand: { type: "number", minimum: 1, maximum: 9 },
+                criteria: { type: "object", properties: Object.fromEntries(
+                  ["fluency", "vocabulary", "grammar", "pronunciation"].map(name => [name, {
+                    type: "object", properties: {
+                      band: { type: "number" }, feedback: { type: "string" }, suggestion: { type: "string" },
+                    },
+                  }])
+                ) },
+              },
+            } } },
+          },
+          "400": { description: "Thiếu file hoặc sai trường audio" },
+          "401": { description: "Cần access token hợp lệ" },
+          "413": { description: "File quá lớn" },
+          "415": { description: "Sai định dạng upload" },
+          "422": { description: "Bản ghi không hợp lệ hoặc không đủ lời nói" },
+          "502": { description: "Gemini trả kết quả không hợp lệ" },
+          "503": { description: "Dịch vụ chưa sẵn sàng" },
+          "504": { description: "Gemini quá thời gian chờ" },
+        },
+      },
+    },
     "/ai/evaluate/writing": {
       post: {
         tags: ["Writing AI"],

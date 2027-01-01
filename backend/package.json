@@ -23,7 +23,8 @@
     "test:smoke": "node scripts/smoke.mjs",
     "db:verify": "node scripts/verify-db.mjs",
     "test:auth": "npm run build && node --test tests/auth.integration.mjs",
-    "test:writing": "npm run build && node --test tests/ai-writing.test.mjs tests/ai-writing.http.test.mjs"
+    "test:writing": "npm run build && node --test tests/ai-writing.test.mjs tests/ai-writing.http.test.mjs",
+    "test:speaking": "npm run build && node --test tests/speaking.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
@@ -34,6 +35,7 @@
     "google-auth-library": "^11.3.2",
     "helmet": "8.1.0",
     "jsonwebtoken": "9.0.2",
+    "multer": "2.5.0",
     "nodemailer": "^10.3.1",
     "swagger-ui-express": "^5.0.1",
     "zod": "4.1.12"
@@ -42,6 +44,7 @@
     "@types/cors": "2.8.19",
     "@types/express": "5.0.3",
     "@types/jsonwebtoken": "9.0.10",
+    "@types/multer": "2.3.0",
     "@types/node": "22.15.30",
     "@types/nodemailer": "^8.0.2",
     "@types/swagger-ui-express": "^4.1.8",

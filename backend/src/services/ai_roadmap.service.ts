@@ -27,40 +27,6 @@ const roadmapOutputSchema = z.object({
   phase3Desc: z.string().min(10),
 });
 
-const roadmapJsonSchema = {
-  type: "object",
-  properties: {
-    strategicAdvice: {
-      type: "string",
-      description: "2-3 câu lời khuyên chiến lược bằng tiếng Việt dành riêng cho học viên dựa trên Band hiện tại, Band mục tiêu, kỹ năng ưu tiên và số bài đã làm.",
-    },
-    phase1Title: { type: "string", description: "Tên ngắn gọn Chặng 1 (ví dụ: Nền tảng)" },
-    phase1Desc: {
-      type: "string",
-      description: "Mô tả đúng 5 bài học thực tế của Chặng 1 trên app (Reading Cam 19 Test 1, Listening Cam 19 Test 1, Reading Cam 18 Test 1, Writing Task 1 Urban Population, Từ vựng Environment).",
-    },
-    phase2Title: { type: "string", description: "Tên ngắn gọn Chặng 2 (ví dụ: Bứt phá kỹ năng)" },
-    phase2Desc: {
-      type: "string",
-      description: "Mô tả đúng 5 bài học thực tế của Chặng 2 trên app (Reading Cam 19 Test 2, Listening Cam 19 Test 2, Reading Cam 18 Test 2, Writing Task 2 Aim of Science, Từ vựng Education).",
-    },
-    phase3Title: { type: "string", description: "Tên ngắn gọn Chặng 3 (ví dụ: Đỉnh cao)" },
-    phase3Desc: {
-      type: "string",
-      description: "Mô tả đúng 5 bài học thực tế của Chặng 3 trên app (Reading Cam 19 Test 3, Listening Cam 19 Test 3, Writing Task 1 US Income, Writing Task 2 University, Từ vựng Technology).",
-    },
-  },
-  required: [
-    "strategicAdvice",
-    "phase1Title",
-    "phase1Desc",
-    "phase2Title",
-    "phase2Desc",
-    "phase3Title",
-    "phase3Desc",
-  ],
-} as const;
-
 function cleanJsonString(raw: string): string {
   let cleaned = raw.trim();
   cleaned = cleaned.replace(/<thought>[\s\S]*?<\/thought>/gi, "").trim();
